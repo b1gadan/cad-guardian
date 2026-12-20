@@ -1,0 +1,17 @@
+{
+  "name": "cad-guardian",
+  "displayName": "CAD Guardian",
+  "version": "1.0.0",
+  "description": "Battle-tested CAD & architectural drafting guardrails and executable verification gates for AutoCAD, TArch (天正), AutoLISP, DXF/ezdxf, CAD-MCP, and CAD-to-SketchUp workflows.",
+  "author": {
+    "name": "b1gadan",
+    "url": "https://github.com/b1gadan"
+  },
+  "homepage": "https://github.com/b1gadan/cad-guardian",
+  "repository": "https://github.com/b1gadan/cad-guardian",
+  "suggestedPrompts": [
+    "Pre-flight check my AutoCAD/TArch environment and inventory this DWG before editing",
+    "Surgically edit this floor plan in-place while preserving all doors, windows, and native CAD style",
+    "Run a zero-tolerance code compliance & geometry clash audit on my residential site plan and sections"
+  ]
+}

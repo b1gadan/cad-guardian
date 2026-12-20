@@ -1,0 +1,224 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CAD Guardian Project Single-Source-of-Truth (project_ssot.json)",
+  "type": "object",
+  "required": ["project_id", "version", "site_transform", "constraints", "site", "buildings"],
+  "properties": {
+    "project_id": { "type": "string" },
+    "version": { "type": "string", "description": "Scheme version tag, e.g. v3.0" },
+    "site_transform": {
+      "type": "object",
+      "required": ["units", "true_north_azimuth_deg"],
+      "properties": {
+        "units": { "type": "string", "enum": ["m", "mm"] },
+        "cad_origin_xy_mm": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+        "su_offset_m": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+        "true_north_azimuth_deg": { "type": "number", "description": "True North angle relative to drafting +Y (CCW deg). Propagated identically to CAD compass, SU NorthAngle, and solar analysis." },
+        "wgs84_anchor_latlon": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+        "kabsch_max_residual_m": { "type": "number", "maximum": 1.5 }
+      }
+    },
+    "constraints": {
+      "type": "object",
+      "required": ["official_site_area_m2", "far_max", "density_max", "green_ratio_min", "height_limit_m", "parking_per_100m2"],
+      "properties": {
+        "official_site_area_m2": { "type": "number" },
+        "cad_measured_site_area_m2": { "type": "number" },
+        "far_max": { "type": "number" },
+        "density_max": { "type": "number" },
+        "green_ratio_min": { "type": "number" },
+        "height_limit_m": { "type": "number" },
+        "parking_per_100m2": { "type": "number" },
+        "locked_total_units": { "type": "integer" },
+        "prevailing_wind_from_deg": { "type": "number", "description": "Compass azimuth wind blows FROM (0=N, 90=E, 135=SE, 180=S)" },
+        "mandatory_facilities": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "site": {
+      "type": "object",
+      "required": ["redline_polygon", "setback_polygon"],
+      "properties": {
+        "redline_polygon": { "type": "array", "items": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 } },
+        "setback_polygon": { "type": "array", "items": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 } },
+        "outdoor_grade_m": { "type": "number" },
+        "municipal_road_grade_m": { "type": "number" },
+        "gate_barrier_setback_m": { "type": "number" },
+        "no_curb_cut_segments": { "type": "array" }
+      }
+    },
+    "buildings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "category", "footprint", "floors", "floor_height_m", "height_fire_m", "height_total_m"],
+        "properties": {
+          "id": { "type": "string" },
+          "category": { "type": "string", "enum": ["residential", "commercial", "public", "wet_market"] },
+          "footprint": { "type": "array", "items": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 } },
+          "overhang_m": { "type": "number", "default": 0.0, "description": "Max 3D exterior projection (canopy, portal, cornice, balcony)" },
+          "canopy_soffit_m": { "type": "number", "description": "Lowest canopy soffit height above outdoor grade (m)" },
+          "floors": { "type": "integer" },
+          "counted_floors": { "type": "integer", "description": "Floors counted toward FAR (if 1F is open pilotis, counted_floors = floors - 1)" },
+          "first_floor_pilotis": { "type": "boolean", "default": false },
+          "units_per_floor": { "type": "integer", "default": 0 },
+          "floor_height_m": { "type": "number" },
+          "height_fire_m": { "type": "number" },
+          "height_parapet_m": { "type": "number" },
+          "height_total_m": { "type": "number", "description": "Total architectural height INCLUDING rooftop elevator machine room/bulkhead" },
+          "num_exits": { "type": "integer" },
+          "has_refuge_room_per_unit": { "type": "boolean" },
+          "is_attached_podium": { "type": "boolean", "default": false },
+          "max_single_bay_m2": { "type": "number" },
+          "wheelchair_ramp": {
+            "type": "object",
+            "properties": { "rise_m": { "type": "number" }, "run_m": { "type": "number" }, "width_m": { "type": "number" } }
+          }
+        }
+      }
+    },
+    "fire_pads": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "target_building", "polygon"],
+        "properties": {
+          "id": { "type": "string" },
+          "target_building": { "type": "string" },
+          "polygon": { "type": "array" },
+          "rescue_strip_polygon": { "type": "array" }
+        }
+      }
+    },
+    "fire_lanes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "polygon", "clear_width_m"],
+        "properties": {
+          "id": { "type": "string" },
+          "polygon": { "type": "array" },
+          "clear_width_m": { "type": "number" },
+          "turning_radius_m": { "type": "number" }
+        }
+      }
+    },
+    "obstacles": {
+      "type": "array",
+      "description": "Trees, lamp posts, playgrounds, pergolas, water features checked against fire_no_go",
+      "items": {
+        "type": "object",
+        "required": ["id", "kind"],
+        "properties": {
+          "id": { "type": "string" },
+          "kind": { "type": "string", "enum": ["tree", "lamp", "playground", "water", "structure"] },
+          "point": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+          "radius_m": { "type": "number" },
+          "polygon": { "type": "array" }
+        }
+      }
+    },
+    "garage": {
+      "type": "object",
+      "properties": {
+        "required_stalls": { "type": "integer" },
+        "provided_stalls": { "type": "integer" },
+        "accessible_stalls": { "type": "integer" },
+        "non_motor_stalls_required": { "type": "integer" },
+        "non_motor_stalls_provided": { "type": "integer" },
+        "basement_floors": { "type": "integer" },
+        "single_floor_area_m2": { "type": "number" },
+        "soil_cover_m": { "type": "number" },
+        "roof_slab_m": { "type": "number", "default": 0.35 },
+        "b1_height_m": { "type": "number" },
+        "exit_count": { "type": "integer" },
+        "double_lane_exit_count": { "type": "integer" },
+        "ramps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "horizontal_length_m": { "type": "number" },
+              "buffer_length_m": { "type": "number" },
+              "polygon": { "type": "array" }
+            }
+          }
+        }
+      }
+    },
+    "amenities": {
+      "type": "object",
+      "properties": {
+        "ebike_sheds": { "type": "array", "items": { "type": "object", "properties": { "id": { "type": "string" }, "polygon": { "type": "array" } } } },
+        "garbage_stations": { "type": "array", "items": { "type": "object", "properties": { "id": { "type": "string" }, "polygon": { "type": "array" }, "quadrant_deg": { "type": "number" } } } }
+      }
+    },
+    "sections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "stairs", "slabs"],
+        "properties": {
+          "id": { "type": "string" },
+          "outdoor_z_mm": { "type": "number" },
+          "soil_cover_mm": { "type": "number" },
+          "roof_slab_mm": { "type": "number" },
+          "b1_height_mm": { "type": "number" },
+          "b1_floor_z_mm": { "type": "number" },
+          "stairs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "string" },
+                "s0_mm": { "type": "number" },
+                "s1_mm": { "type": "number" },
+                "z0_mm": { "type": "number" },
+                "z1_mm": { "type": "number" },
+                "num_risers": { "type": "integer" },
+                "num_treads": { "type": "integer" },
+                "flight_width_mm": { "type": "number" }
+              }
+            }
+          },
+          "slabs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "string" },
+                "s0_mm": { "type": "number" },
+                "s1_mm": { "type": "number" },
+                "z_bot_mm": { "type": "number" },
+                "z_top_mm": { "type": "number" }
+              }
+            }
+          },
+          "doors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "string" },
+                "s0_mm": { "type": "number" },
+                "s1_mm": { "type": "number" },
+                "z_bot_mm": { "type": "number" },
+                "z_top_mm": { "type": "number" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "artifact_hashes": {
+      "type": "object",
+      "description": "SHA-256 of project_ssot.json when each downstream deliverable was generated; mismatches flag STALE artifacts",
+      "properties": {
+        "cad_dwg_ssot_sha": { "type": "string" },
+        "sketchup_skp_ssot_sha": { "type": "string" },
+        "sunlight_ssot_sha": { "type": "string" },
+        "a3_booklet_ssot_sha": { "type": "string" }
+      }
+    }
+  }
+}

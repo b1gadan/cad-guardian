@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# CAD temp / lock / backup files
+*.bak
+*.dwl
+*.dwl2
+*.sv$
+*.ac$
+plot.log
+cad_cache.json
+*.tmp
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
